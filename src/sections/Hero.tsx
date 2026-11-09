@@ -2,7 +2,6 @@ import { AnimatePresence, motion, type Variants } from 'framer-motion'
 import { ArrowRight, Download, Mail, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { coreStack, heroStats, profile } from '../data/profile'
-import { GithubIcon, LinkedinIcon, XIcon } from '../components/ui/BrandIcons'
 import { ButtonLink } from '../components/ui/Button'
 import { HeroOrbit } from '../components/HeroOrbit'
 
@@ -107,23 +106,9 @@ export function Hero() {
             </ButtonLink>
           </motion.div>
 
-          <motion.div variants={item} className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted">
-            <a href={profile.socials.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-fg">
-              <GithubIcon size={16} /> GitHub
-            </a>
-            <a href={profile.socials.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-fg">
-              <LinkedinIcon size={16} /> LinkedIn
-            </a>
-            <a href={profile.socials.x} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-fg">
-              <XIcon size={15} /> Twitter
-            </a>
-            <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 transition-colors hover:text-fg">
-              <Mail size={16} /> Email
-            </a>
-            <span className="inline-flex items-center gap-2 text-subtle">
-              <MapPin size={15} /> {profile.location}
-            </span>
-          </motion.div>
+          <motion.p variants={item} className="mt-9 inline-flex items-center gap-2 text-sm text-subtle">
+            <MapPin size={15} aria-hidden="true" /> {profile.location}
+          </motion.p>
         </motion.div>
 
         <motion.div
