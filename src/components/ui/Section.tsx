@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Reveal } from './Reveal'
 
 type SectionProps = {
   id: string
@@ -8,27 +7,33 @@ type SectionProps = {
   title: ReactNode
   description?: ReactNode
   children: ReactNode
-  className?: string
+  /** Vertical rhythm differs per section so the page doesn't feel stamped out */
+  spacing?: string
 }
 
-/** Consistent section shell: numbered eyebrow, heading, optional lead and content. */
-export function Section({ id, index, eyebrow, title, description, children, className = '' }: SectionProps) {
+/**
+ * Section shell: a thin rule, a small numbered label, then the heading.
+ * On large screens the label sits in its own left column, like a margin note.
+ */
+export function Section({ id, index, eyebrow, title, description, children, spacing = 'py-24 sm:py-32' }: SectionProps) {
   const headingId = `${id}-heading`
   return (
-    <section id={id} aria-labelledby={headingId} className={`relative py-24 sm:py-32 ${className}`}>
+    <section id={id} aria-labelledby={headingId} className={spacing}>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <Reveal className="mb-12 max-w-2xl sm:mb-16">
-          <p className="mb-4 flex items-center gap-3 font-mono text-xs tracking-wider text-accent uppercase">
-            <span className="text-subtle">{index}</span>
-            <span className="h-px w-8 bg-line-strong" aria-hidden="true" />
+        <div className="grid gap-y-6 border-t border-line pt-6 lg:grid-cols-[11rem_1fr] lg:gap-x-12">
+          <p className="font-mono text-xs tracking-wide text-subtle">
+            <span className="text-accent">{index}</span>
+            <span aria-hidden="true"> / </span>
             {eyebrow}
           </p>
-          <h2 id={headingId} className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
-            {title}
-          </h2>
-          {description && <p className="mt-5 text-base leading-relaxed text-muted sm:text-lg">{description}</p>}
-        </Reveal>
-        {children}
+          <div>
+            <h2 id={headingId} className="max-w-[20ch] text-[2.25rem] leading-[1.05] tracking-[-0.02em] text-balance sm:text-[3.5rem]">
+              {title}
+            </h2>
+            {description && <p className="mt-6 max-w-[60ch] text-muted">{description}</p>}
+          </div>
+        </div>
+        <div className="mt-14 sm:mt-20">{children}</div>
       </div>
     </section>
   )

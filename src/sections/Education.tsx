@@ -1,23 +1,20 @@
-import { ArrowUpRight, Award, GraduationCap, Trophy } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { certifications, education, hackathons } from '../data/profile'
-import { Reveal } from '../components/ui/Reveal'
 import { Section } from '../components/ui/Section'
-import { Spotlight } from '../components/ui/Spotlight'
 
-function CredentialLink({ name, url, Icon }: { name: string; url: string; Icon: typeof Award }) {
+function CredentialLink({ name, url }: { name: string; url: string }) {
   return (
     <li>
       <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-center gap-3 rounded-xl border border-line px-4 py-3 transition-colors hover:border-line-strong hover:bg-surface-2/60"
+        className="group flex items-center gap-3 border-b border-line py-3.5 transition-colors hover:text-accent"
       >
-        <Icon size={16} className="shrink-0 text-accent" aria-hidden="true" />
-        <span className="flex-1 text-sm font-medium">{name}</span>
+        <span className="flex-1 text-[15px] transition-transform duration-300 group-hover:translate-x-1">{name}</span>
         <ArrowUpRight
           size={15}
-          className="text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg"
+          className="text-subtle transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
           aria-hidden="true"
         />
         <span className="sr-only">(opens certificate in a new tab)</span>
@@ -28,58 +25,46 @@ function CredentialLink({ name, url, Icon }: { name: string; url: string; Icon: 
 
 export function Education() {
   return (
-    <Section id="education" index="05" eyebrow="Education" title="Foundations.">
-      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <Reveal>
-          <Spotlight className="card h-full overflow-hidden p-6 sm:p-8">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)]"
-            />
-            <div className="flex items-start justify-between gap-4">
-              <span className="grid size-12 place-items-center rounded-2xl border border-line bg-surface-2 text-accent">
-                <GraduationCap size={22} aria-hidden="true" />
-              </span>
-              <span className="font-mono text-xs text-subtle">Graduated {education.graduated}</span>
-            </div>
-            <h3 className="mt-6 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{education.degree}</h3>
-            <p className="mt-2 text-lg text-muted">{education.institution}</p>
+    <Section id="education" index="05" eyebrow="Education" title="Foundations." spacing="py-20 sm:py-24">
+      <div className="grid gap-16 lg:grid-cols-[11rem_minmax(0,1fr)_22rem] lg:gap-x-12">
+        <p className="font-mono text-xs text-subtle">Graduated {education.graduated}</p>
 
-            <div className="mt-8 flex flex-wrap items-end gap-8 border-t border-line pt-6">
-              <div>
-                <p className="font-mono text-[11px] tracking-wider text-subtle uppercase">CGPA</p>
-                <p className="mt-1 font-mono text-3xl font-semibold">
-                  8.2<span className="text-lg text-subtle"> / 10</span>
-                </p>
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-mono text-[11px] tracking-wider text-subtle uppercase">Core concepts</p>
-                <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {education.coursework.map((c) => (
-                    <li key={c} className="rounded-lg border border-line px-2.5 py-1 text-[13px] text-muted">
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </Spotlight>
-        </Reveal>
+        <div>
+          <h3 className="text-3xl leading-tight tracking-[-0.01em] text-balance sm:text-4xl">{education.degree}</h3>
+          <p className="mt-2 text-lg text-muted">{education.institution}</p>
 
-        <Reveal delay={0.1} className="card p-6 sm:p-8">
-          <h3 className="font-mono text-xs tracking-wider text-subtle uppercase">Certifications</h3>
-          <ul className="mt-4 space-y-2">
+          <div className="mt-10 grid gap-8 border-t border-line pt-6 sm:grid-cols-[8rem_1fr]">
+            <div>
+              <p className="font-mono text-xs text-subtle">CGPA</p>
+              <p className="mt-1 font-serif text-4xl font-light">
+                8.2<span className="text-lg text-subtle"> / 10</span>
+              </p>
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono text-xs text-subtle">Core concepts</p>
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-[13px] text-muted">
+                {education.coursework.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="font-mono text-xs text-subtle">Certifications</h3>
+          <ul className="mt-2 border-t border-line">
             {certifications.map((c) => (
-              <CredentialLink key={c.name} name={c.name} url={c.url} Icon={Award} />
+              <CredentialLink key={c.name} name={c.name} url={c.url} />
             ))}
           </ul>
-          <h3 className="mt-8 font-mono text-xs tracking-wider text-subtle uppercase">Hackathons</h3>
-          <ul className="mt-4 space-y-2">
+          <h3 className="mt-10 font-mono text-xs text-subtle">Hackathons</h3>
+          <ul className="mt-2 border-t border-line">
             {hackathons.map((h) => (
-              <CredentialLink key={h.name} name={h.name} url={h.url} Icon={Trophy} />
+              <CredentialLink key={h.name} name={h.name} url={h.url} />
             ))}
           </ul>
-        </Reveal>
+        </div>
       </div>
     </Section>
   )

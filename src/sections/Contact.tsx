@@ -1,10 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Check, Copy, Mail, Send } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { profile } from '../data/profile'
 import { GithubIcon, LinkedinIcon, XIcon } from '../components/ui/BrandIcons'
-import { Reveal } from '../components/ui/Reveal'
 import { Section } from '../components/ui/Section'
+import { Em } from '../components/ui/Em'
 
 type Fields = { name: string; email: string; message: string }
 type Errors = Partial<Record<keyof Fields, string>>
@@ -20,7 +20,7 @@ function validate(f: Fields): Errors {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-line bg-bg/60 px-4 py-3 text-[15px] text-fg placeholder:text-subtle transition-colors outline-none focus:border-accent/60 focus:ring-4 focus:ring-accent/10 aria-[invalid=true]:border-red-500/60'
+  'w-full rounded-md border border-line-strong bg-transparent px-4 py-3 text-[15px] text-fg placeholder:text-subtle transition-colors outline-none focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-red-700 dark:aria-[invalid=true]:border-red-400'
 
 /**
  * There is no backend, so the form composes the message and opens it in the
@@ -52,11 +52,11 @@ function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="card space-y-4 p-6 sm:p-8" aria-describedby="contact-form-note">
+    <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-md border border-line p-6 sm:p-8" aria-describedby="contact-form-note">
       <div className="grid gap-4 sm:grid-cols-2">
         {(['name', 'email'] as const).map((key) => (
           <div key={key}>
-            <label htmlFor={`contact-${key}`} className="mb-2 block text-sm font-medium">
+            <label htmlFor={`contact-${key}`} className="mb-2 block font-mono text-xs text-muted">
               {key === 'name' ? 'Name' : 'Email'}
             </label>
             <input
@@ -71,7 +71,7 @@ function ContactForm() {
               className={inputClass}
             />
             {errors[key] && (
-              <p id={`contact-${key}-error`} className="mt-1.5 text-xs text-red-500">
+              <p id={`contact-${key}-error`} className="mt-1.5 text-xs text-red-700 dark:text-red-400">
                 {errors[key]}
               </p>
             )}
@@ -79,7 +79,7 @@ function ContactForm() {
         ))}
       </div>
       <div>
-        <label htmlFor="contact-message" className="mb-2 block text-sm font-medium">
+        <label htmlFor="contact-message" className="mb-2 block font-mono text-xs text-muted">
           Message
         </label>
         <textarea
@@ -93,7 +93,7 @@ function ContactForm() {
           className={`${inputClass} resize-y`}
         />
         {errors.message && (
-          <p id="contact-message-error" className="mt-1.5 text-xs text-red-500">
+          <p id="contact-message-error" className="mt-1.5 text-xs text-red-700 dark:text-red-400">
             {errors.message}
           </p>
         )}
@@ -105,7 +105,7 @@ function ContactForm() {
         </p>
         <button
           type="submit"
-          className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-fg px-6 text-[15px] font-medium text-bg transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+          className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-fg px-6 whitespace-nowrap text-[15px] font-medium text-bg transition-colors hover:bg-accent hover:text-on-accent active:translate-y-px"
         >
           Send message
           <Send size={16} className="transition-transform group-hover:translate-x-0.5" />
@@ -149,7 +149,7 @@ function CopyEmail() {
       type="button"
       onClick={copy}
       aria-label={copied ? 'Email copied' : 'Copy email address'}
-      className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors hover:text-fg"
+      className="grid size-9 shrink-0 place-items-center rounded-md border border-line text-muted transition-colors hover:border-accent hover:text-accent"
     >
       {copied ? <Check size={15} className="text-accent" /> : <Copy size={15} />}
     </button>
@@ -170,50 +170,46 @@ export function Contact() {
       eyebrow="Contact"
       title={
         <>
-          Let's build something <span className="text-gradient">that works.</span>
+          Let's build something <Em>that works.</Em>
         </>
       }
+      spacing="pt-24 pb-32 sm:pt-32 sm:pb-44"
       description="Hiring for a full-stack, React or Node.js role, or have a project in mind? I'd be glad to hear from you."
     >
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
-        <Reveal className="space-y-4">
-          <div className="card relative overflow-hidden p-6 sm:p-8">
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-20 size-60 rounded-full bg-[radial-gradient(closest-side,var(--glow-2),transparent)]" />
-            <span className="grid size-11 place-items-center rounded-xl bg-accent-soft text-accent">
-              <Mail size={20} aria-hidden="true" />
-            </span>
-            <p className="mt-5 text-sm text-subtle">The quickest way to reach me</p>
-            <div className="mt-2 flex items-center gap-3">
-              <a href={`mailto:${profile.email}`} className="min-w-0 truncate text-lg font-semibold tracking-tight hover:text-accent sm:text-xl">
-                {profile.email}
-              </a>
-              <CopyEmail />
-            </div>
+      <div className="grid gap-14 lg:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-x-12">
+        <div className="hidden lg:block" aria-hidden="true" />
+
+        <div>
+          <p className="font-mono text-xs text-subtle">The quickest way to reach me</p>
+          <div className="mt-3 flex items-center gap-3">
+            <a href={`mailto:${profile.email}`} className="link-u min-w-0 truncate font-display text-2xl font-semibold hover:text-accent sm:text-[1.7rem]">
+              {profile.email}
+            </a>
+            <CopyEmail />
           </div>
 
-          {channels.map(({ label, value, href, Icon }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="card group flex items-center gap-4 p-5 transition-colors hover:bg-surface-2/60"
-            >
-              <span className="grid size-11 place-items-center rounded-xl border border-line bg-surface-2 text-fg">
-                <Icon size={18} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm text-subtle">{label}</p>
-                <p className="truncate font-medium">{value}</p>
-              </div>
-              <ArrowUpRight size={18} className="text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg" aria-hidden="true" />
-            </a>
-          ))}
-        </Reveal>
+          <ul className="mt-10 border-t border-line">
+            {channels.map(({ label, value, href, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-4 border-b border-line py-4 transition-colors hover:text-accent"
+                >
+                  <Icon size={17} className="shrink-0 text-muted transition-colors group-hover:text-accent" />
+                  <div className="min-w-0 flex-1 transition-transform duration-300 group-hover:translate-x-1">
+                    <p className="font-mono text-xs text-subtle">{label}</p>
+                    <p className="truncate font-medium">{value}</p>
+                  </div>
+                  <ArrowUpRight size={17} className="text-subtle transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        <Reveal delay={0.1}>
-          <ContactForm />
-        </Reveal>
+        <ContactForm />
       </div>
     </Section>
   )

@@ -3,46 +3,41 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------- Design tokens ---------- */
-/* Light: lavender-tinted white with deep plum ink */
+/* Palette and type taken from engineeringdigest.com: white / zinc neutrals with an orange accent */
 :root {
-  --bg: #faf8ff;
-  --surface: #ffffff;
-  --surface-2: #f3effc;
-  --fg: #1e1530;
-  --muted: #5b5170;
-  --subtle: #8e85a3;
-  --border: rgba(30, 21, 48, 0.09);
-  --border-strong: rgba(30, 21, 48, 0.16);
-  --accent: #7656d6;
-  --accent-2: #b35cc8;
-  --accent-soft: rgba(118, 86, 214, 0.09);
-  --grid: rgba(30, 21, 48, 0.045);
-  --glow: rgba(118, 86, 214, 0.14);
-  --glow-2: rgba(179, 92, 200, 0.1);
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface-2: #f4f4f5;
+  --fg: #0a0a0a;
+  --muted: #52525c;
+  --subtle: #71717b;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --accent: #ea580c;
+  --accent-soft: rgba(234, 88, 12, 0.08);
+  --on-accent: #ffffff;
 }
 
-/* Dark: near-black with lavender and soft orchid */
+/* Dark: near-black ink-blue base; the accent is lifted so it stays readable */
 .dark {
-  --bg: #09080d;
-  --surface: #121019;
-  --surface-2: #1a1724;
-  --fg: #f2eefb;
-  --muted: #aba4bf;
-  --subtle: #716a88;
-  --border: rgba(196, 181, 253, 0.1);
-  --border-strong: rgba(196, 181, 253, 0.2);
-  --accent: #c4b5fd;
-  --accent-2: #eab3f7;
-  --accent-soft: rgba(196, 181, 253, 0.12);
-  --grid: rgba(196, 181, 253, 0.05);
-  --glow: rgba(167, 139, 250, 0.18);
-  --glow-2: rgba(234, 179, 247, 0.11);
+  --bg: #07070d;
+  --surface: #111119;
+  --surface-2: #1a1a24;
+  --fg: #fafafa;
+  --muted: #9f9fa9;
+  --subtle: #71717b;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --accent: #ff8b1a;
+  --accent-soft: rgba(255, 139, 26, 0.1);
+  --on-accent: #07070d;
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -53,14 +48,34 @@
   --color-line: var(--border);
   --color-line-strong: var(--border-strong);
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
 }
 
 /* ---------- Base ---------- */
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -69,136 +84,64 @@ html {
   }
 }
 
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
 ::selection {
   background: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 
 section[id] {
-  scroll-margin-top: 88px;
+  scroll-margin-top: 80px;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 2px;
 }
 
 /* ---------- Utilities ---------- */
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 56px 56px;
+
+/* Underline that draws in from the left on hover / keyboard focus */
+@utility link-u {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.35s cubic-bezier(0.65, 0, 0.35, 1), color 0.2s ease;
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
 }
 
-/* Highlighted words: elegant serif italic with a navy→sky gradient */
-@utility text-gradient {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.08em;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  /* room for the italic overhang so background-clip doesn't cut the last letter */
-  padding-inline-end: 0.08em;
-  background: linear-gradient(100deg, var(--accent) 0%, var(--accent-2) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Page-load fade only: nothing animates on scroll */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
-
-@utility card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-}
-
-/* Cursor-following spotlight for cards (uses --mx / --my set in JS) */
-.spotlight {
-  position: relative;
-  isolation: isolate;
-}
-.spotlight::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 0%),
-    color-mix(in srgb, var(--accent) 70%, transparent),
-    transparent 45%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-  z-index: 1;
-}
-.spotlight:hover::before {
-  opacity: 1;
+.fade-in {
+  animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
-  50% { box-shadow: 0 0 0 6px transparent; }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  50% { box-shadow: 0 0 0 5px transparent; }
 }
 .pulse-dot {
-  animation: pulse-dot 2.2s ease-in-out infinite;
+  animation: pulse-dot 2.4s ease-in-out infinite;
 }
 
-@keyframes wave {
-  0%, 100% { transform: scaleY(0.35); }
-  50% { transform: scaleY(1); }
+/* Finger in the hero that nudges toward the rotating role */
+@keyframes point-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
 }
-.wave-bar {
-  transform-origin: center;
-  animation: wave 1.4s ease-in-out infinite;
+.point-nudge {
+  animation: point-nudge 1.4s ease-in-out infinite;
 }
-
-@keyframes blink {
-  50% { opacity: 0; }
-}
-.caret {
-  animation: blink 1s step-end infinite;
-}
-
-/* Hero tech orbit */
-@keyframes orbit-spin {
-  to { rotate: 360deg; }
-}
-@keyframes orbit-spin-reverse {
-  to { rotate: -360deg; }
-}
-.orbit-spin { animation: orbit-spin linear infinite; }
-.orbit-spin-reverse { animation: orbit-spin-reverse linear infinite; }
-.orbit-system:hover .orbit-anim { animation-play-state: paused; }
-
-@keyframes core-pulse {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(1.9); opacity: 0; }
-}
-.core-pulse { animation: core-pulse 2.4s ease-out infinite; }
-
-@keyframes float-y {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -8px; }
-}
-.float-y { animation: float-y 5s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse-dot, .wave-bar, .caret, .orbit-spin, .orbit-spin-reverse, .core-pulse, .float-y { animation: none; }
+  .fade-in, .pulse-dot, .point-nudge { animation: none; }
 }

@@ -1,31 +1,23 @@
-import { AnimatePresence, motion, type Variants } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Download, Mail, MapPin } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { coreStack, heroStats, profile } from '../data/profile'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { heroStats, profile } from '../data/profile'
 import { ButtonLink } from '../components/ui/Button'
-import { HeroOrbit } from '../components/HeroOrbit'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
-}
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
-}
+/** Staggered page-load fade (CSS only, never on scroll). */
+const delay = (s: number): CSSProperties => ({ animationDelay: `${s}s` })
 
 function RotatingRole() {
   const [index, setIndex] = useState(0)
   useEffect(() => {
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % profile.roles.length), 2600)
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % profile.roles.length), 2800)
     return () => window.clearInterval(id)
   }, [])
 
   return (
-    <span className="relative inline-flex h-[1.5em] overflow-hidden align-bottom">
+    <span className="relative inline-flex h-[1.6em] overflow-hidden align-bottom">
       <AnimatePresence mode="wait">
         <motion.span
           key={profile.roles[index]}
@@ -33,7 +25,8 @@ function RotatingRole() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '-100%', opacity: 0 }}
           transition={{ duration: 0.45, ease }}
-          className="font-medium text-fg"
+          className="text-fg"
+          aria-hidden="true"
         >
           {profile.roles[index]}
         </motion.span>
@@ -44,118 +37,72 @@ function RotatingRole() {
 }
 
 export function Hero() {
-  const nameWords = profile.name.split(' ')
+  const [first, ...rest] = profile.name.split(' ')
+  const last = rest.join(' ')
 
   return (
-    <section id="top" aria-label="Introduction" className="relative overflow-hidden pt-32 pb-20 sm:pt-40 lg:pb-28">
-      {/* Background: grid + glows */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_40%,transparent_100%)]" />
-        <div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)]" />
-        <div className="absolute top-40 -right-40 h-[420px] w-[520px] rounded-full bg-[radial-gradient(closest-side,var(--glow-2),transparent)]" />
-      </div>
+    <section id="top" aria-label="Introduction" className="pt-36 pb-20 sm:pt-44 sm:pb-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        {/* Currently working on… */}
+        <p className="fade-in flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted" style={delay(0.05)}>
+          <span className="pulse-dot size-1.5 rounded-full bg-accent" aria-hidden="true" />
+          <span className="text-subtle">Currently</span>
+          <span className="text-fg">{profile.currently}</span>
+        </p>
 
-      <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-        <motion.div variants={container} initial="hidden" animate="show">
-          <motion.div variants={item}>
-            <span className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/60 py-1.5 pr-3.5 pl-2.5 text-xs text-muted backdrop-blur">
-              <span className="pulse-dot size-2 rounded-full bg-accent" aria-hidden="true" />
-              {profile.currently}
-            </span>
-          </motion.div>
-
-          <h1 className="mt-7 text-[clamp(2.75rem,8vw,5.25rem)] leading-[0.95] font-semibold tracking-[-0.04em]">
-            <span className="sr-only">{profile.name}</span>
-            <span aria-hidden="true">
-              {nameWords.map((word, i) => (
-                <span key={word} className="inline-block overflow-hidden pb-2 align-bottom">
-                  <motion.span
-                    className={`inline-block ${i === nameWords.length - 1 ? 'text-gradient' : ''}`}
-                    initial={{ y: '110%' }}
-                    animate={{ y: 0 }}
-                    transition={{ duration: 0.9, delay: 0.2 + i * 0.12, ease }}
-                  >
-                    {word}
-                    {i < nameWords.length - 1 && ' '}
-                  </motion.span>
-                </span>
-              ))}
-            </span>
-          </h1>
-
-          <motion.p variants={item} className="mt-5 text-lg text-muted sm:text-xl">
-            <RotatingRole />
-          </motion.p>
-
-          <motion.p variants={item} className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-[17px]">
-            <span className="text-fg">{profile.tagline}</span> {profile.intro}
-          </motion.p>
-
-          <motion.div variants={item} className="mt-9 grid gap-3 sm:flex sm:flex-wrap sm:gap-2.5">
-            <ButtonLink href="#projects" size="lg">
-              View Projects
-              <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
-            </ButtonLink>
-            <ButtonLink href={profile.resumeUrl} download={profile.resumeFileName} variant="secondary" size="lg">
-              <Download size={17} />
-              Download Resume
-            </ButtonLink>
-            <ButtonLink href="#contact" variant="secondary" size="lg">
-              <Mail size={17} />
-              Contact Me
-            </ButtonLink>
-          </motion.div>
-
-          <motion.p variants={item} className="mt-9 inline-flex items-center gap-2 text-sm text-subtle">
-            <MapPin size={15} aria-hidden="true" /> {profile.location}
-          </motion.p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30, rotateX: 8 }}
-          animate={{ opacity: 1, y: 0, rotateX: 0 }}
-          transition={{ duration: 1, delay: 0.35, ease }}
-          style={{ perspective: 1200 }}
-          className="min-w-0"
+        <h1
+          className="fade-in mt-8 text-[clamp(3rem,8vw,7rem)] leading-[0.95] font-bold tracking-[-0.03em]"
+          style={delay(0.12)}
         >
-          <HeroOrbit />
-        </motion.div>
-      </div>
+          {first} <em className="text-accent not-italic">{last}</em>
+        </h1>
 
-      {/* Stats */}
-      <div className="mx-auto mt-24 max-w-6xl px-5 sm:px-8">
-        <motion.dl
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.1, duration: 0.7, ease }}
-          className="grid grid-cols-1 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface/50 backdrop-blur sm:grid-cols-3 sm:divide-x sm:divide-y-0"
-        >
+        <p className="fade-in mt-6 font-mono text-sm text-muted sm:text-[15px]" style={delay(0.22)}>
+          <span className="point-nudge mr-1 inline-block" aria-hidden="true">👉</span> <RotatingRole />
+        </p>
+
+        <div className="mt-14">
+          <div className="fade-in" style={delay(0.3)}>
+            <p className="max-w-[60ch] text-[17px] leading-[1.6] text-muted sm:text-lg">
+              <span className="text-fg">{profile.tagline}</span> {profile.intro}
+            </p>
+
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <ButtonLink href="#projects" size="lg">
+                View Projects
+                <ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1" />
+              </ButtonLink>
+              <ButtonLink href={profile.resumeUrl} download={profile.resumeFileName} variant="secondary" size="lg">
+                <Download size={17} />
+                Download Resume
+              </ButtonLink>
+              <ButtonLink href="#contact" variant="secondary" size="lg">
+                <Mail size={17} />
+                Contact Me
+              </ButtonLink>
+            </div>
+
+            <p className="mt-8 inline-flex items-center gap-2 text-sm text-subtle">
+              <MapPin size={15} aria-hidden="true" /> {profile.location}
+            </p>
+          </div>
+
+        </div>
+
+        {/* Stats */}
+        <dl className="fade-in mt-24 grid border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-line" style={delay(0.5)}>
           {heroStats.map((stat) => (
-            <div key={stat.label} className="flex items-center gap-4 px-6 py-5 sm:flex-col sm:items-start sm:gap-1">
-              <dt className="order-2 text-sm text-muted">{stat.label}</dt>
-              <dd className="order-1 min-w-16 font-mono text-2xl font-semibold tracking-tight sm:text-3xl">{stat.value}</dd>
+            <div
+              key={stat.label}
+              className="flex items-baseline gap-5 border-t border-line py-6 first:border-t-0 sm:flex-col sm:items-start sm:gap-0 sm:border-t-0 sm:px-6 sm:first:pl-0"
+            >
+              <dt className="order-2 max-w-[30ch] text-sm text-muted sm:mt-2">{stat.label}</dt>
+              <dd className="order-1 min-w-20 font-serif text-4xl font-light tracking-[-0.02em] text-fg sm:text-5xl">
+                {stat.value}
+              </dd>
             </div>
           ))}
-        </motion.dl>
-      </div>
-
-      {/* Tech marquee */}
-      <div className="relative mt-14 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]" aria-label="Core technologies">
-        <motion.ul
-          className="flex w-max gap-3"
-          animate={{ x: ['0%', '-50%'] }}
-          transition={{ duration: 40, ease: 'linear', repeat: Infinity }}
-        >
-          {[...coreStack, ...coreStack].map((tech, i) => (
-            <li
-              key={`${tech}-${i}`}
-              aria-hidden={i >= coreStack.length ? 'true' : undefined}
-              className="rounded-full border border-line px-4 py-2 font-mono text-xs whitespace-nowrap text-muted"
-            >
-              {tech}
-            </li>
-          ))}
-        </motion.ul>
+        </dl>
       </div>
     </section>
   )

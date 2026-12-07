@@ -6,16 +6,17 @@ type BadgeProps = {
   className?: string
 }
 
+// Tags are small mono labels with a hairline border: no fills, no pills
 const variants = {
-  default: 'border-line bg-surface-2/60 text-muted',
-  accent: 'border-accent/25 bg-accent-soft text-accent',
-  mono: 'border-line bg-surface-2/60 font-mono text-[11px] text-muted',
+  default: 'border-line text-muted',
+  accent: 'border-accent/40 text-accent',
+  mono: 'border-line text-muted',
 }
 
 export function Badge({ children, variant = 'default', className = '' }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap ${variants[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-mono text-[12px] whitespace-nowrap ${variants[variant]} ${className}`}
     >
       {children}
     </span>
